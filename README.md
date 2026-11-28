@@ -9,6 +9,8 @@ Track pickleballs in video with **WASB (Widely Applicable Strong Baseline)**. Th
 3. Convert the normalized labels into original-frame pixel coordinates.
 4. Fine-tune the pre-trained tennis WASB weights on the pickleball dataset.
 5. Run inference to generate ball-position predictions and annotated videos.
+6. Measure performance against the labels.
+7. Draw the ball trajectory on the video.
 
 ## Training notebook
 
@@ -66,6 +68,23 @@ python infer_video.py vidoes/1.mp4
 
 By default, the script uses `wasb_pickleball_final.pth.zip` if available and writes results to `predictions/1/`. The output includes a prediction CSV and an annotated video. Use `python infer_video.py --help` to see additional options.
 
+## Evaluate and visualise
+
+These steps follow the predict, performance and trajectory steps of [TrackNet-Pickleball](https://github.com/AndrewDettor/TrackNet-Pickleball).
+
+```bash
+# Step 5: predict on many videos, optionally comparing weights
+python Step5-Predict/make_predictions.py vidoes --weights new=wasb_pickleball_final.pth.zip old=tennis
+
+# Step 6: precision, recall, F1 and accuracy against the fixed labels
+python Step6-Performance/model_performance.py fixed_csv/1_1_fixed.csv
+
+# Step 7: draw the ball trajectory, with the labels for comparison
+python Step7-Trajectory/show_trajectory.py vidoes/1_1.mp4 predictions/1_1/new/1_1_pred.csv --labels fixed_csv/1_1_fixed.csv
+```
+
+See the README in each folder for details.
+
 ## Repository structure
 
 | Path | Description |
@@ -74,6 +93,9 @@ By default, the script uses `wasb_pickleball_final.pth.zip` if available and wri
 | `Step2-Labelling/` | Label ball positions |
 | `Step3-FixLabels/` | Convert labels to original-frame pixel coordinates |
 | `Step4-Model_Training/` | Model training resources |
+| `Step5-Predict/` | Batch predictions, optionally comparing weights |
+| `Step6-Performance/` | Precision, recall, F1 and accuracy against labels |
+| `Step7-Trajectory/` | Ball trajectory video |
 | `frames/` | Extracted video frames |
 | `csv/` | Raw annotation CSV files |
 | `fixed_csv/` | Converted training-label CSV files |
