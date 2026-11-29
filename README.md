@@ -60,13 +60,21 @@ The converted labels are saved to `fixed_csv/1_fixed.csv`.
 
 ## Run inference
 
+### Model weights
+
+The fine-tuned pickleball weights are published with the [latest release](https://github.com/KevithMannage/Pickleball/releases/latest) as `wasb_pickleball.pth.zip` (6.1 MB). You don't need to download them by hand. The first time you run inference, the script downloads them into `weights/`. To download them manually instead, save the file as `weights/wasb_pickleball.pth.zip`.
+
+If the download fails, the script warns you and falls back to WASB's original tennis weights, which were never trained on pickleball.
+
+### Run on a video
+
 Run the fine-tuned model on a video:
 
 ```bash
 python infer_video.py vidoes/1.mp4
 ```
 
-By default, the script uses `wasb_pickleball_final.pth.zip` if available and writes results to `predictions/1/`. The output includes a prediction CSV and an annotated video. Use `python infer_video.py --help` to see additional options.
+By default, the script uses the fine-tuned weights in `weights/wasb_pickleball.pth.zip` and writes results to `predictions/1/`. The output includes a prediction CSV and an annotated video. Use `python infer_video.py --help` to see additional options.
 
 By default the ball position comes from the model alone. Add `--tracker online` to also use a trajectory-fit tracker, which fills short gaps and searches near the ball's expected path.
 
@@ -92,7 +100,7 @@ These steps follow the predict, performance and trajectory steps of [TrackNet-Pi
 
 ```bash
 # Step 5: predict on many videos, optionally comparing weights
-python Step5-Predict/make_predictions.py vidoes --weights new=wasb_pickleball_final.pth.zip old=tennis
+python Step5-Predict/make_predictions.py vidoes --weights new=weights/wasb_pickleball.pth.zip old=tennis
 
 # Step 6: precision, recall, F1 and accuracy against the fixed labels
 python Step6-Performance/model_performance.py fixed_csv/1_1_fixed.csv

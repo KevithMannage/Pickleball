@@ -16,10 +16,11 @@ Usage (run from the repository root):
     python Step5-Predict/make_predictions.py vidoes/1_1.mp4 vidoes/1_2.mp4
 
     # every video in a folder, fine-tuned vs zero-shot tennis weights
-    python Step5-Predict/make_predictions.py vidoes --weights new=wasb_pickleball_final.pth.zip old=tennis
+    python Step5-Predict/make_predictions.py vidoes --weights new=weights/wasb_pickleball.pth.zip old=tennis
 
     # anything after "--" is passed straight to infer_video.py
-    python Step5-Predict/make_predictions.py vidoes -- --no-coast --score-threshold 0.4
+    python Step5-Predict/make_predictions.py vidoes -- --score-threshold 0.4
+    python Step5-Predict/make_predictions.py vidoes -- --tracker online --no-coast
 
 The special weights value "tennis" means the zero-shot WASB tennis checkpoint
 (weights/wasb_tennis_best.pth.tar), downloaded on first use.
@@ -88,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inputs", nargs="+", help="video files and/or folders of videos")
     ap.add_argument("--weights", nargs="+", default=None, metavar="NAME=PATH",
-                    help="weight versions to compare, e.g. new=wasb_pickleball_final.pth.zip old=tennis "
+                    help="weight versions to compare, e.g. new=weights/wasb_pickleball.pth.zip old=tennis "
                          "(default: the fine-tuned checkpoint, named 'new')")
     ap.add_argument("--out-root", default="predictions", help="root output folder (default: predictions)")
     ap.add_argument("--skip-existing", action="store_true",

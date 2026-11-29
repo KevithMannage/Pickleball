@@ -1,7 +1,9 @@
 """
 Run WASB/HRNet ball-tracking inference on a pickleball video using the
-fine-tuned wasb_pickleball_final checkpoint (falls back to the zero-shot
-WASB tennis checkpoint if the fine-tuned weights aren't present).
+fine-tuned pickleball checkpoint, weights/wasb_pickleball.pth.zip. If that
+file is missing it is downloaded from the repository's latest GitHub release
+(PICKLEBALL_URL). Only if that also fails does it fall back to the zero-shot
+WASB tennis checkpoint.
 
 Reproduces the model, weight loading, affine-warp/inverse-warp and
 postprocessing logic from wasb_pickleball_correct_coords.ipynb (sections
@@ -34,7 +36,7 @@ each row (global / local / predicted).
 
 Usage:
     python infer_video.py vidoes/3_3.mp4                     # model only (default)
-    python infer_video.py vidoes/3_3.mp4 --weights wasb_pickleball_final.pth.zip
+    python infer_video.py vidoes/3_3.mp4 --weights weights/wasb_pickleball.pth.zip
     python infer_video.py vidoes/3_3.mp4 --tracker online    # model + trajectory-fit tracker
     python infer_video.py vidoes/3_3.mp4 --tracker online --no-coast
 
@@ -68,10 +70,14 @@ os.makedirs(WEIGHTS_DIR, exist_ok=True)
 WASB_TENNIS_ID = "14AeyIOCQ2UaQmbZLNQJa1H_eSwxUXk7z"
 TENNIS_CKPT = osp.join(WEIGHTS_DIR, "wasb_tennis_best.pth.tar")
 
-# fine-tuned pickleball checkpoint, preferred over the zero-shot tennis one
-# whenever present. torch.load() reads this .zip directly (a .pth file
-# already *is* a zip archive internally) so no extraction step is needed.
-PICKLEBALL_CKPT = "wasb_pickleball_final.pth.zip"
+# fine-tuned pickleball checkpoint, preferred over the zero-shot tennis one.
+# torch.load() reads this .zip directly (a .pth file already *is* a zip
+# archive internally) so no extraction step is needed. It is too large to
+# keep in git, so it is published as an asset of the repository's GitHub
+# release and downloaded on first use.
+PICKLEBALL_CKPT = osp.join(WEIGHTS_DIR, "wasb_pickleball.pth.zip")
+PICKLEBALL_URL = ("https://github.com/KevithMannage/Pickleball/releases/latest/download/"
+                  "wasb_pickleball.pth.zip")
 
 CFG = {
     "model": {
@@ -453,16 +459,46 @@ def ensure_tennis_checkpoint():
     return TENNIS_CKPT
 
 
+def download_pickleball_checkpoint():
+    """Fetch the fine-tuned checkpoint from the GitHub release. Returns its path, or None on failure."""
+    import urllib.request
+    tmp = PICKLEBALL_CKPT + ".part"
+    print(f"fine-tuned weights not found locally, downloading {PICKLEBALL_URL}")
+    try:
+        with urllib.request.urlopen(PICKLEBALL_URL, timeout=60) as resp, open(tmp, "wb") as f:
+            total = int(resp.headers.get("Content-Length") or 0)
+            with tqdm(total=total or None, unit="B", unit_scale=True, desc="download") as bar:
+                while True:
+                    chunk = resp.read(1 << 16)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    bar.update(len(chunk))
+        os.replace(tmp, PICKLEBALL_CKPT)
+        return PICKLEBALL_CKPT
+    except Exception as e:  # no network, no release yet, asset renamed, ...
+        if osp.exists(tmp):
+            os.remove(tmp)
+        print(f"WARNING: could not download the fine-tuned weights ({e}).")
+        return None
+
+
 def resolve_checkpoint(weights_arg):
-    """--weights override > fine-tuned pickleball checkpoint > zero-shot tennis checkpoint."""
+    """--weights > weights/wasb_pickleball.pth.zip > any other local wasb_pickleball*
+    file > download from the GitHub release > zero-shot tennis checkpoint."""
     if weights_arg:
         assert osp.exists(weights_arg), f"weights file not found: {weights_arg}"
         return weights_arg, "fine-tuned (user-specified)"
     if osp.exists(PICKLEBALL_CKPT):
         return PICKLEBALL_CKPT, "fine-tuned pickleball"
-    hits = glob.glob("**/wasb_pickleball*.pth*", recursive=True)
+    hits = [h for h in glob.glob("**/wasb_pickleball*.pth*", recursive=True) if not h.endswith(".part")]
     if hits:
         return hits[0], "fine-tuned pickleball"
+    downloaded = download_pickleball_checkpoint()
+    if downloaded:
+        return downloaded, "fine-tuned pickleball (downloaded from GitHub release)"
+    print("WARNING: falling back to the zero-shot TENNIS model, which was never trained on "
+          "pickleball. Put the fine-tuned weights at " + PICKLEBALL_CKPT + " for real results.")
     return ensure_tennis_checkpoint(), "zero-shot tennis (no fine-tuned checkpoint found)"
 
 
@@ -933,7 +969,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("video", help="path to source video, e.g. vidoes/3_3.mp4")
     ap.add_argument("--weights", default=None,
-                     help="checkpoint path (default: wasb_pickleball_final.pth.zip if present, "
+                     help="checkpoint path (default: weights/wasb_pickleball.pth.zip, downloaded from the GitHub release if missing; "
                           "else the zero-shot tennis checkpoint)")
     ap.add_argument("--score-threshold", type=float, default=0.5,
                      help="global blob score threshold (used directly by --tracker median, and "

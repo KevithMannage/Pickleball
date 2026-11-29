@@ -7,7 +7,7 @@ Runs `infer_video.py` on one or more videos with one or more sets of weights, an
 python Step5-Predict/make_predictions.py vidoes
 
 # fine-tuned ("new") vs zero-shot tennis ("old") weights
-python Step5-Predict/make_predictions.py vidoes/1_1.mp4 --weights new=wasb_pickleball_final.pth.zip old=tennis
+python Step5-Predict/make_predictions.py vidoes/1_1.mp4 --weights new=weights/wasb_pickleball.pth.zip old=tennis
 
 # options after "--" go straight to infer_video.py
 python Step5-Predict/make_predictions.py vidoes -- --score-threshold 0.4
