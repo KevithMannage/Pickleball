@@ -68,6 +68,24 @@ python infer_video.py vidoes/1.mp4
 
 By default, the script uses `wasb_pickleball_final.pth.zip` if available and writes results to `predictions/1/`. The output includes a prediction CSV and an annotated video. Use `python infer_video.py --help` to see additional options.
 
+By default the ball position comes from the model alone. Add `--tracker online` to also use a trajectory-fit tracker, which fills short gaps and searches near the ball's expected path.
+
+## Example output
+
+Three seconds of `3_4.mp4` (frames 1010 to 1100), with the ball detected by the fine-tuned model alone.
+
+**Original video**
+
+![Original video](assets/3_4_original.gif)
+
+**Annotated video**: a red dot marks the detected ball. The dot is enlarged in this preview so it shows at GIF size. The real output uses a 3-pixel dot, which you can change with `--marker-radius`.
+
+![Annotated video](assets/3_4_annotated.gif)
+
+**Trajectory video**: the yellow trail is the model's prediction over the last 8 frames, and the green trail is the hand-labelled ball.
+
+![Trajectory video](assets/3_4_trajectory.gif)
+
 ## Evaluate and visualise
 
 These steps follow the predict, performance and trajectory steps of [TrackNet-Pickleball](https://github.com/AndrewDettor/TrackNet-Pickleball).
@@ -100,6 +118,7 @@ See the README in each folder for details.
 | `csv/` | Raw annotation CSV files |
 | `fixed_csv/` | Converted training-label CSV files |
 | `weights/` | Model weights |
+| `assets/` | Example output previews used in this README |
 | `infer_video.py` | Run inference and create annotated outputs |
 
 ## Credits
