@@ -21,4 +21,4 @@ The video is saved as `<video>_trajectory.mp4` next to the prediction CSV, or wh
 | `--start`, `--end` | whole video | Frame range to render |
 | `--save-frames` | off | Also save each frame as a PNG |
 
-Frames with no ball leave a gap in the trail. Points the tracker extrapolated are drawn hollow.
+Frames with no ball leave a gap in the trail. Points guessed by the optional tracker are drawn hollow.

@@ -32,7 +32,7 @@ The tolerance is 0.0075 of the frame diagonal, which is 16.5 px at 1920x1080. Ch
 
 Other options:
 
-- `--detections-only` counts tracker-extrapolated points as "no ball", so you can score the model alone.
+- `--detections-only` counts tracker guesses as "no ball". It only matters for predictions made with `--tracker online`.
 - `--per-frame` writes each frame's outcome and pixel error next to the prediction CSV.
 
 Results are printed and saved to `predictions/metrics.csv`.

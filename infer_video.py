@@ -8,8 +8,14 @@ postprocessing logic from wasb_pickleball_correct_coords.ipynb (sections
 2, 3, 4, 10b and 11), applied to every frame of a full video instead of a
 pre-extracted, pre-labelled clip.
 
-Detections are then run through OnlineTracker, a physics-based online
-tracker (ported from the training notebook's evaluate_tracked()) instead of
+By default the ball position comes from the model alone (--tracker median):
+every frame is covered by FRAMES_IN overlapping windows, the highest-scoring
+heatmap blob is taken from each window, and the median of those positions is
+the frame's prediction. No trajectory fit, search or extrapolation is used,
+so every point in the output is a real model detection (Source = global).
+
+Optionally (--tracker online), detections are run through OnlineTracker, a
+physics-based online tracker (ported from the training notebook's evaluate_tracked()) instead of
 a plain per-frame argmax, following the tracking-based postprocessing
 described in the WASB paper (Tarashima et al., "A Widely Applicable Strong
 Baseline for Sports Ball Detection and Tracking"). Per frame it:
@@ -21,21 +27,20 @@ Baseline for Sports Ball Detection and Tracking"). Per frame it:
      but globally-subthreshold blob can still be recovered;
   3. blends the found candidate with the prediction (--interp-alpha), or,
      if nothing is found near the prediction at all, either coasts on pure
-     trajectory extrapolation for a few frames (default) or reports the
-     frame invisible (--no-coast).
-Every output row's Source column says which of those three cases produced
-it (global / local / predicted), so genuinely model-detected points stay
-distinguishable from physics-only guesses.
+     trajectory extrapolation for a few frames or reports the frame
+     invisible (--no-coast).
+In that mode the Source column says which of those three cases produced
+each row (global / local / predicted).
 
 Usage:
-    python infer_video.py vidoes/3_3.mp4
+    python infer_video.py vidoes/3_3.mp4                     # model only (default)
     python infer_video.py vidoes/3_3.mp4 --weights wasb_pickleball_final.pth.zip
-    python infer_video.py vidoes/3_3.mp4 --no-coast          # invisible instead of extrapolating
-    python infer_video.py vidoes/3_3.mp4 --tracker median    # old per-frame behaviour
+    python infer_video.py vidoes/3_3.mp4 --tracker online    # model + trajectory-fit tracker
+    python infer_video.py vidoes/3_3.mp4 --tracker online --no-coast
 
 Outputs (under predictions/<video_stem>/):
     <stem>_pred.csv           Frame, Visibility, X, Y, Score, Source (pixel coords, original frame)
-    <stem>_annotated_frames/  one PNG per frame with the predicted ball circled
+    <stem>_annotated_frames/  one PNG per frame with the predicted ball marked by a small red dot
     <stem>_annotated.mp4      the source video with the same overlay burned in
 """
 import argparse
@@ -856,6 +861,74 @@ def track_online(model, post, frames, args):
     return rows
 
 
+class VideoFrames:
+    """Read-only, list-like view of a video's frames, decoded on demand.
+
+    Holding every full-resolution frame in RAM costs ~6 MB per 1080p frame
+    (a 60 s clip is over 10 GB). The model only ever looks at a sliding
+    window of FRAMES_IN consecutive frames and the later passes walk the
+    video in order, so frames are decoded sequentially and only the most
+    recent few are cached. A non-sequential request reopens the video and
+    decodes forward from the start, which is slow but exact (seeking with
+    CAP_PROP_POS_FRAMES is not frame-accurate for many mp4 files).
+    """
+
+    def __init__(self, path, cache_size=8):
+        self.path = path
+        self.cache_size = cache_size
+        self._cache = {}
+        cap = cv2.VideoCapture(path)
+        assert cap.isOpened(), f"cannot open {path}"
+        n = 0
+        while cap.grab():  # count decodable frames, as the old read-everything loop did
+            n += 1
+        cap.release()
+        self._n = n
+        self._cap = None
+        self._next = 0
+
+    def __len__(self):
+        return self._n
+
+    def _read(self, idx):
+        if self._cap is None or idx < self._next:
+            if self._cap is not None:
+                self._cap.release()
+            self._cap = cv2.VideoCapture(self.path)
+            self._next = 0
+        while self._next < idx:
+            self._cap.grab()
+            self._next += 1
+        ok, frame = self._cap.read()
+        if not ok:
+            raise IndexError(f"could not decode frame {idx} of {self.path}")
+        self._next += 1
+        self._cache[idx] = frame
+        while len(self._cache) > self.cache_size:
+            del self._cache[min(self._cache)]
+        return frame
+
+    def __getitem__(self, idx):
+        if isinstance(idx, slice):
+            return [self[i] for i in range(*idx.indices(self._n))]
+        if idx < 0:
+            idx += self._n
+        if not 0 <= idx < self._n:
+            raise IndexError(idx)
+        if idx in self._cache:
+            return self._cache[idx]
+        return self._read(idx)
+
+    def __iter__(self):
+        for i in range(self._n):
+            yield self[i]
+
+    def release(self):
+        if self._cap is not None:
+            self._cap.release()
+            self._cap = None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("video", help="path to source video, e.g. vidoes/3_3.mp4")
@@ -865,10 +938,12 @@ def main():
     ap.add_argument("--score-threshold", type=float, default=0.5,
                      help="global blob score threshold (used directly by --tracker median, and "
                           "as the 'global' candidate gate by --tracker online)")
-    ap.add_argument("--tracker", choices=["online", "median"], default="online",
-                     help="'online': trajectory-predicting tracker with local heatmap re-search "
-                          "(recommended). 'median': old per-window-argmax + median merge, no "
-                          "temporal consistency")
+    ap.add_argument("--tracker", choices=["median", "online"], default="median",
+                     help="'median' (default): model only - best blob per window, median over "
+                          "the overlapping windows, no trajectory fit. 'online': add the "
+                          "trajectory-fit tracker with local heatmap re-search and extrapolation; "
+                          "the --search-radius, --local-threshold, --interp-alpha, --max-age, "
+                          "--max-speed, --tracker-window and --no-coast options apply only to it")
     ap.add_argument("--search-radius", type=float, default=100.0,
                      help="online tracker: radius (original-frame px) around the predicted "
                           "position to trust a candidate or re-search the heatmap")
@@ -893,6 +968,8 @@ def main():
                           "detector nor the local heatmap re-search finds anything near the "
                           "prediction, instead of falling back to pure trajectory extrapolation")
     ap.add_argument("--out-dir", default=None, help="default: predictions/<video_stem>/")
+    ap.add_argument("--marker-radius", type=int, default=3,
+                     help="radius in pixels of the red dot marking the ball (default: 3)")
     ap.add_argument("--save-all-frames", action="store_true",
                      help="save an annotated PNG for every frame, not just detections")
     args = ap.parse_args()
@@ -927,15 +1004,10 @@ def main():
     H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     print(f"video: {args.video}  {W}x{H} @ {fps:.1f} fps, {n_frames} frames")
 
-    frames = []
-    while True:
-        ok, f = cap.read()
-        if not ok:
-            break
-        frames.append(f)
     cap.release()
+    frames = VideoFrames(args.video)  # decoded on demand, not all held in RAM
     n = len(frames)
-    print(f"decoded {n} frames")
+    print(f"decodable frames: {n}")
 
     if args.tracker == "online":
         rows = track_online(model, post, frames, args)
@@ -970,18 +1042,19 @@ def main():
 
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     writer = cv2.VideoWriter(video_out_path, fourcc, fps, (W, H))
-    radius = max(6, int(round(max(W, H) * 0.012)))
+    radius = max(1, args.marker_radius)
     for i, frame in enumerate(tqdm(frames, desc="annotating")):
         vis_frame = frame
         row = rows[i]
         if row["Visibility"]:
             x, y = int(round(row["X"])), int(round(row["Y"]))
             vis_frame = frame.copy()
-            cv2.circle(vis_frame, (x, y), radius, (0, 0, 255), -1)  # solid red dot on the ball
+            cv2.circle(vis_frame, (x, y), radius, (0, 0, 255), -1, cv2.LINE_AA)  # small red dot on the ball
         writer.write(vis_frame)
         if row["Visibility"] or args.save_all_frames:
             cv2.imwrite(osp.join(frames_dir, f"{i}.png"), vis_frame)
     writer.release()
+    frames.release()
 
     print(f"annotated video saved: {video_out_path}")
     print(f"annotated frames saved: {frames_dir} "

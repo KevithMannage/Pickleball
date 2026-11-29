@@ -19,6 +19,8 @@ def main():
     ap.add_argument("video")
     ap.add_argument("csv")
     ap.add_argument("out_dir")
+    ap.add_argument("--marker-radius", type=int, default=3,
+                     help="radius in pixels of the red dot marking the ball (default: 3)")
     ap.add_argument("--save-all-frames", action="store_true",
                      help="save an annotated PNG for every frame, not just detections")
     args = ap.parse_args()
@@ -39,7 +41,7 @@ def main():
     print(f"video: {args.video}  {W}x{H} @ {fps:.1f} fps, {n_frames} frames")
     print(f"csv: {args.csv}  {len(df)} rows")
 
-    radius = max(6, int(round(max(W, H) * 0.012)))
+    radius = max(1, args.marker_radius)
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     writer = cv2.VideoWriter(video_out_path, fourcc, fps, (W, H))
 
@@ -56,9 +58,7 @@ def main():
         if visible:
             x, y = int(round(float(row["X"]))), int(round(float(row["Y"])))
             vis_frame = frame.copy()
-            cv2.circle(vis_frame, (x, y), radius, (0, 0, 255), 2)
-            cv2.drawMarker(vis_frame, (x, y), (0, 0, 255), markerType=cv2.MARKER_CROSS,
-                            markerSize=radius, thickness=2)
+            cv2.circle(vis_frame, (x, y), radius, (0, 0, 255), -1, cv2.LINE_AA)  # small red dot on the ball
         writer.write(vis_frame)
         if visible or args.save_all_frames:
             cv2.imwrite(osp.join(frames_dir, f"{i}.png"), vis_frame)
