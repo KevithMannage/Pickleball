@@ -16,7 +16,7 @@ frames/*
 predictions/
 
 # Auto-downloaded zero-shot checkpoint — fetched by infer_video.py on first run
-weights/*
+
 !weights/.gitkeep
 
 # Claude Code local config
