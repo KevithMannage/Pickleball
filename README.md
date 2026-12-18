@@ -18,6 +18,44 @@ The transfer-learning notebook is available on Kaggle:
 
 [WASB Transfer Learning on Pickleball](https://www.kaggle.com/code/kevithmalitha/wsab-transfer-learn-on-pickleball)
 
+## Model architecture
+
+The detector is the HRNet from WASB, exactly as `infer_video.py` builds it: 1,481,427 parameters. It takes 3 consecutive RGB frames, stacked into a 9-channel 288×512 tensor, and outputs one ball heatmap per frame. The network keeps a full-resolution branch (B0) all the way through and adds a lower-resolution branch at each stage: B1 at 1/2, B2 at 1/4 and B3 at 1/8. At the end of each stage the branches exchange information. The head reads only B0, so the ball position is never decoded from a downsampled map.
+
+In the diagrams, each block is a tensor: its height shows the spatial resolution and its thickness shows the number of channels. A label such as `64 kernels 3×3×9` on an arrow means a convolution with 64 output channels whose kernels are 3×3 over 9 input channels. `s2` marks stride 2. Every convolution is followed by BatchNorm, and the counts marked `p` are trainable parameters.
+
+### The whole network
+
+![HRNet overview](assets/architecture/overview.svg)
+
+### Stem and Stage 1
+
+![Stem and Stage 1](assets/architecture/stem_stage1.svg)
+
+### Stage 2
+
+Transition 1 reduces B0 to 16 channels and creates B1 with a stride-2 convolution. Each branch then runs two BasicBlocks before the exchange.
+
+![Stage 2](assets/architecture/stage2.svg)
+
+### Stage 3
+
+![Stage 3](assets/architecture/stage3.svg)
+
+### Stage 4
+
+All four branches are fused at the end of Stage 4, but only the fused B0 output reaches the head. The B1 to B3 outputs are computed and then discarded.
+
+![Stage 4](assets/architecture/stage4.svg)
+
+### Residual blocks
+
+![BasicBlock and Bottleneck](assets/architecture/blocks.svg)
+
+### Head and heatmap decoding
+
+![Head and decoding](assets/architecture/head_decode.svg)
+
 ## Prepare training data
 
 ### 1. Install dependencies
@@ -126,7 +164,8 @@ See the README in each folder for details.
 | `csv/` | Raw annotation CSV files |
 | `fixed_csv/` | Converted training-label CSV files |
 | `weights/` | Model weights |
-| `assets/` | Example output previews used in this README |
+| `assets/` | Example output previews and architecture diagrams used in this README |
+| `docs/make_architecture_diagrams.py` | Regenerate the architecture diagrams |
 | `infer_video.py` | Run inference and create annotated outputs |
 
 ## Credits

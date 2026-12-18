@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="262.96000000000004" viewBox="0 0 980 262.96000000000004">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="190.0" y="22.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2328" text-anchor="middle">Input</text>
+<path d="M134.0,50 V44 H246.0 V50" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="400.0" y="22.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2328" text-anchor="middle">Stem</text>
+<text x="400.0" y="36.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">42,304 p</text>
+<path d="M274.0,50 V44 H526.0 V50" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="750.0" y="22.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2328" text-anchor="middle">Layer1 = Stage 1 (Bottleneck)</text>
+<text x="750.0" y="36.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">24,192 p</text>
+<path d="M554.0,50 V44 H946.0 V50" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="8.0" y="66.0" width="964.0" height="189.0" rx="4" fill="#ebf5f3" stroke="none" stroke-width="1"/>
+<text x="26.0" y="159.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1f7a6d" text-anchor="start">B0</text>
+<text x="26.0" y="175.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="start">1/1 · 288×512</text>
+<polygon points="168.0,117.0 205.0,80.0 212.0,80.0 175.0,117.0" fill="#b3b8be" stroke="#4b5058" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="175.0,117.0 212.0,80.0 212.0,168.0 175.0,205.0" fill="#8f949b" stroke="#4b5058" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="168.0,117.0 175.0,117.0 175.0,205.0 168.0,205.0" fill="#d3d6da" stroke="#4b5058" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="171.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">9 ch</text>
+<text x="171.5" y="236.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">3 RGB frames</text>
+<polygon points="301.5,117.0 338.5,80.0 358.5,80.0 321.5,117.0" fill="#a3d2c9" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="321.5,117.0 358.5,80.0 358.5,168.0 321.5,205.0" fill="#7fbcb2" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="301.5,117.0 321.5,117.0 321.5,205.0 301.5,205.0" fill="#c4e3dd" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="311.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">64 ch</text>
+<polygon points="441.5,117.0 478.5,80.0 498.5,80.0 461.5,117.0" fill="#a3d2c9" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="461.5,117.0 498.5,80.0 498.5,168.0 461.5,205.0" fill="#7fbcb2" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="441.5,117.0 461.5,117.0 461.5,205.0 441.5,205.0" fill="#c4e3dd" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="451.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">64 ch</text>
+<polygon points="585.5,117.0 622.5,80.0 634.5,80.0 597.5,117.0" fill="#a3d2c9" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="597.5,117.0 634.5,80.0 634.5,168.0 597.5,205.0" fill="#7fbcb2" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="585.5,117.0 597.5,117.0 597.5,205.0 585.5,205.0" fill="#c4e3dd" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="591.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">32 ch</text>
+<polygon points="725.5,117.0 762.5,80.0 774.5,80.0 737.5,117.0" fill="#a3d2c9" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="737.5,117.0 774.5,80.0 774.5,168.0 737.5,205.0" fill="#7fbcb2" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="725.5,117.0 737.5,117.0 737.5,205.0 725.5,205.0" fill="#c4e3dd" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="731.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">32 ch</text>
+<polygon points="853.5,117.0 890.5,80.0 926.5,80.0 889.5,117.0" fill="#a3d2c9" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="889.5,117.0 926.5,80.0 926.5,168.0 889.5,205.0" fill="#7fbcb2" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="853.5,117.0 889.5,117.0 889.5,205.0 853.5,205.0" fill="#c4e3dd" stroke="#1f7a6d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="871.5" y="222.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="middle">128 ch</text>
+<text x="871.5" y="236.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">+ skip 128 k 1×1×64</text>
+<path d="M217.0,161.0 H295.5" fill="none" stroke="#6e7781" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="256.2" y="154.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1f2328" text-anchor="middle">64 kernels</text>
+<text x="256.2" y="176.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">3×3×9</text>
+<path d="M363.5,161.0 H435.5" fill="none" stroke="#6e7781" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="399.5" y="154.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1f2328" text-anchor="middle">64 kernels</text>
+<text x="399.5" y="176.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">3×3×64</text>
+<path d="M503.5,161.0 H579.5" fill="none" stroke="#6e7781" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="541.5" y="154.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1f2328" text-anchor="middle">32 kernels</text>
+<text x="541.5" y="176.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">1×1×64</text>
+<path d="M639.5,161.0 H719.5" fill="none" stroke="#6e7781" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="679.5" y="154.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1f2328" text-anchor="middle">32 kernels</text>
+<text x="679.5" y="176.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">3×3×32</text>
+<path d="M779.5,161.0 H847.5" fill="none" stroke="#6e7781" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="813.5" y="154.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1f2328" text-anchor="middle">128 kernels</text>
+<text x="813.5" y="176.0" font-family="'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="400" fill="#59636e" text-anchor="middle">1×1×32</text>
+</svg>
